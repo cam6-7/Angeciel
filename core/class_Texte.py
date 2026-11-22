@@ -9,9 +9,8 @@ class Texte:
         self.couleur = couleur
         self.taillepolice = taillepolice
         self.police = police
-        self.taille = self.surface.get_rect().size
         self.nb_lignes = 0
-        self.surface
+        _ = self.surface
 
     @property
     def rect(self) -> pygame.Rect:
@@ -19,6 +18,10 @@ class Texte:
             return  self.surface.get_rect(topleft = self.position(self))
         else:
             return self.surface.get_rect(topleft = self.position)
+
+    @property
+    def taille(self):
+        return self.surface.get_rect().size
 
     @property
     def surface(self):

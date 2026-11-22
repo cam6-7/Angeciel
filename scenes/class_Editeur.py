@@ -1,4 +1,5 @@
 from UI.class_Debug import Debug
+from core.class_GameData import Data
 from entities.class_Joueur import Joueur
 from core.class_Screen import Screen
 from UI.class_Bouton import Bouton
@@ -101,13 +102,7 @@ class Editeur:
 
     def gestion_bouton(self):
         if self.boutons[0].est_clique:
-            liste_etat = {"menu" : "menu",
-                          "jeu" : "menu",
-                          "editeur" : "menu",
-                          "paramettre" : "editeur",
-                          "victoire" : "victoire",
-                          }
-            Niveau.changer_etat(liste_etat[Niveau.etat])
+                pygame.event.post(pygame.event.Event(Data.BACK))
         elif self.boutons[1].est_clique:
             self.action = "test"
         elif self.boutons[2].est_clique:

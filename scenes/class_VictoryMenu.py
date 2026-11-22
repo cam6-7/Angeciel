@@ -32,7 +32,7 @@ class VictoryMenu:
     def _check_events(self, joueur: Joueur):
         if self.BOUTONS['suivant'].est_clique:
             Niveau.suivant()
-            joueur.reinitialiser_jeu()
+
         if self.BOUTONS['recommencer'].est_clique:
             joueur.reinitialiser_jeu()
         if self.BOUTONS['quitter'].est_clique:

@@ -1,6 +1,7 @@
 import pygame
 
 from UI.class_Bouton import Bouton
+from core.class_GameData import Data
 from core.class_Screen import Screen
 from core.class_Texte import Texte
 from core.fonction_texture import dessiner_plateforme_texturee
@@ -28,7 +29,7 @@ class MainMenu:
 
     def _check_events(self , joueur: Joueur):
         if self.BOUTONS['commencer'].est_clique:
-            joueur.reinitialiser_jeu()
+            pygame.event.post(pygame.event.Event(Data.START))
         if self.BOUTONS['quitter'].est_clique:
             Niveau.changer_etat("close")
         if self.BOUTONS['editeur'].est_clique:
