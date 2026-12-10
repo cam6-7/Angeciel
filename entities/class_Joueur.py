@@ -3,20 +3,17 @@ from core.class_GameData import Data
 from entities.class_Niveau import Niveau
 from core.class_Screen import Screen
 from core.fonction_ressource_path import resource_path
-from typing import ClassVar
 
 # images
 image_player_g = pygame.image.load(resource_path("resources/image_player_g.png"))
 image_player_d = pygame.image.load(resource_path("resources/image_player_d.png"))
 
 class Joueur:
-    ply: ClassVar["Joueur"] = None
     def __init__(self):
         self.rect = pygame.Rect(50, 50, 25, 25)
         self.taille = [25, 25]
         self.vitesse = [0, 0]
         self.image = pygame.image.load(resource_path("resources/image_player_d.png"))
-        Joueur.ply = self
 
     # avance jusqu'a touche quelque chose
     def bougertoucher(self, direction, vitesse, plats):
@@ -67,11 +64,11 @@ class Joueur:
         if self.rect.left < 0:
             self.rect.left = 0
         # si on va trop a droite
-        elif self.rect.right > Niveau.actuel.taille:
+        elif self.rect.right > Data.catalogue[Data.niveau].taille:
             Data.post_event("WIN")
 
         # si on va trop haut
-        if self.rect.y < 0:
+        if self.rect.y <= 0:
             self.rect.y = 0
             self.vitesse[1] = 0
 

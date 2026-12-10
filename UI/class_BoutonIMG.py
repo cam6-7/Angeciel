@@ -1,10 +1,7 @@
-import pygame
-
 from core.class_Clickable import Clickable
 from core.class_Screen import Screen
 
 class BoutonIMG(Clickable):
-
     def __init__(self, image, position):
         self.image = image
         self.position = position

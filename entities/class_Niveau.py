@@ -1,46 +1,36 @@
+import json
+from entities.class_Plateforme import Plateforme
+
+
 class Niveau:
-    actuel = None
-    en_cours = 1
-    nombre = 0
-    etat = "menu"
-    liste = []
-    liste_etats = ["menu"]
+    COULEUR = (135, 206, 235)
 
-    def __init__(self):
-
-        self.plateformes = []
-        self.couleur = (135, 206, 235)
-
-        Niveau.nombre += 1
-        Niveau.liste.append(self)
-        self.numero = Niveau.nombre
-        self.name = f"niveau{Niveau.nombre}"
-        if self.numero == Niveau.en_cours:
-            Niveau.actuel = self
-
-    @classmethod
-    def changer_etat(cls, nouvel_etat):
-        cls.etat = nouvel_etat
-
-    @classmethod
-    def suivant(cls):
-        cls.en_cours += 1
-        if cls.en_cours > cls.nombre:
-            cls.en_cours = 1
-        for niv in cls.liste:
-            if niv.numero == Niveau.en_cours:
-                Niveau.actuel = niv
-
-    @classmethod
-    def changer(cls, nouveau_niveau):
-        if nouveau_niveau <= cls.nombre:
-            cls.en_cours = nouveau_niveau
-        else: print("erreur : not " + str(nouveau_niveau) + " >= " + str(cls.nombre))
-        for niv in cls.liste:
-            if niv.numero == Niveau.en_cours:
-                Niveau.actuel = niv
+    def __init__(self, numero : int, plateformes : list | tuple, load : bool = False):
+        self.name = "niveau" + str(numero + 1)
+        self.numero = numero
+        if load:
+            with open("objets/plateforme" + str(numero + 1) + ".json", "r") as f:
+                self.plateformes = [Plateforme(plat["taille"], plat["positions"], plat["avance"]) for plat in json.load(f)]
+        else:
+            self.plateformes: list = list(plateformes)
+            with open("objets/plateforme" + str(numero + 1) + ".json", "w") as f:
+                json.dump([plat.to_dict() for plat in self.plateformes], f, indent=4)
 
     @property
     def taille(self):
         if len(self.plateformes) == 0: return  1000
         else: return max(obj.rect.right for obj in self.plateformes)
+
+    def append(self, plateformes : list[Plateforme] | tuple[Plateforme] | Plateforme):
+        if type(plateformes) == Plateforme:
+            self.plateformes.append(plateformes)
+        else:
+            self.plateformes.extend(plateformes)
+
+    def remove(self, plateformes : list[Plateforme] | tuple[Plateforme] | Plateforme):
+        if type(plateformes) == Plateforme:
+            self.plateformes.remove(plateformes)
+        else:
+            for plat in plateformes:
+                self.plateformes.remove(plat)
+

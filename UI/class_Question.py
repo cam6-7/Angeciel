@@ -1,13 +1,8 @@
 import pygame
-
 from core.class_Texte import Texte
 from core.class_Screen import Screen
 
-pygame.init()
-
 vitesse = 2
-
-
 class Question:
     def __init__(self, question : str, stockage : str, typ = str):
         self.stockage = stockage

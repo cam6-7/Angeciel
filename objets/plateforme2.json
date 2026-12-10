@@ -1,6 +1,27 @@
 [
     {
         "taille": [
+            150,
+            25
+        ],
+        "positions": [
+            [
+                3150,
+                75
+            ],
+            [
+                3150,
+                575
+            ],
+            [
+                3800,
+                575
+            ]
+        ],
+        "avance": true
+    },
+    {
+        "taille": [
             125,
             25
         ],
@@ -57,6 +78,32 @@
         ],
         "positions": [
             [
+                0,
+                325
+            ]
+        ],
+        "avance": true
+    },
+    {
+        "taille": [
+            25,
+            25
+        ],
+        "positions": [
+            [
+                175,
+                50
+            ]
+        ],
+        "avance": true
+    },
+    {
+        "taille": [
+            175,
+            25
+        ],
+        "positions": [
+            [
                 225,
                 225
             ]
@@ -78,6 +125,19 @@
     },
     {
         "taille": [
+            25,
+            25
+        ],
+        "positions": [
+            [
+                650,
+                25
+            ]
+        ],
+        "avance": true
+    },
+    {
+        "taille": [
             200,
             25
         ],
@@ -85,6 +145,19 @@
             [
                 775,
                 275
+            ]
+        ],
+        "avance": true
+    },
+    {
+        "taille": [
+            25,
+            25
+        ],
+        "positions": [
+            [
+                775,
+                50
             ]
         ],
         "avance": true
@@ -156,6 +229,19 @@
     },
     {
         "taille": [
+            50,
+            25
+        ],
+        "positions": [
+            [
+                2950,
+                150
+            ]
+        ],
+        "avance": true
+    },
+    {
+        "taille": [
             75,
             25
         ],
@@ -202,6 +288,19 @@
             [
                 3075,
                 75
+            ]
+        ],
+        "avance": true
+    },
+    {
+        "taille": [
+            50,
+            25
+        ],
+        "positions": [
+            [
+                3075,
+                250
             ]
         ],
         "avance": true
@@ -382,19 +481,6 @@
         ],
         "positions": [
             [
-                2950,
-                150
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
-            50,
-            25
-        ],
-        "positions": [
-            [
                 4350,
                 275
             ]
@@ -429,19 +515,6 @@
     },
     {
         "taille": [
-            175,
-            25
-        ],
-        "positions": [
-            [
-                0,
-                325
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
             200,
             25
         ],
@@ -455,86 +528,26 @@
     },
     {
         "taille": [
-            150,
-            25
+            0,
+            0
         ],
         "positions": [
             [
-                3150,
-                75
-            ],
-            [
-                3150,
-                575
-            ],
-            [
-                3800,
-                575
+                0,
+                0
             ]
         ],
         "avance": true
     },
     {
         "taille": [
-            50,
-            25
+            0,
+            0
         ],
         "positions": [
             [
-                3075,
-                250
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
-            25,
-            25
-        ],
-        "positions": [
-            [
-                175,
-                50
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
-            25,
-            25
-        ],
-        "positions": [
-            [
-                175,
-                50
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
-            25,
-            25
-        ],
-        "positions": [
-            [
-                775,
-                50
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
-            25,
-            25
-        ],
-        "positions": [
-            [
-                650,
-                25
+                0,
+                0
             ]
         ],
         "avance": true

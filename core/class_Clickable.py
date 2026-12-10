@@ -1,5 +1,5 @@
 import pygame
-
+from collections.abc import Iterable
 from core.class_Screen import Screen
 from core.fonction_ressource_path import resource_path
 s_click = pygame.mixer.Sound(resource_path("resources/click.mp3"))
@@ -7,10 +7,13 @@ s_click = pygame.mixer.Sound(resource_path("resources/click.mp3"))
 
 class Clickable:
     last_clic = 0
-    def __init__(self, position : tuple | list | callable, taille : tuple | list):
-        if callable(position):  self.position = position
-        else: self.position = list(position)
-        self.t = list(taille)
+    def __init__(self, position : callable | Iterable, taille : tuple | list):
+        if callable(position):
+            self.position : callable | list = position
+        else:
+            self.position : callable | list = list(position)
+        self.size = list(taille)
+        self.is_activate = True
 
 
     def afficherfond(self, force = False):
@@ -26,12 +29,16 @@ class Clickable:
 
     @property
     def zonedecollision(self) -> pygame.Rect:
-        if callable(self.position): pos = list(self.position(self))
-        else: pos = self.position
-        return pygame.Rect(*pos, *self.t)
+        if callable(self.position):
+            pos : list = list(self.position(self))
+        else:
+            pos : list = self.position
+        return pygame.Rect(*pos, *self.size)
 
     @property
     def est_clique(self):
+        if not self.is_activate:
+            return False
         touch = False
         t = pygame.time.get_ticks()
         if self.zonedecollision.collidepoint(pygame.mouse.get_pos()):

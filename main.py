@@ -1,8 +1,8 @@
 import pygame
 pygame.init()
 
-from entities.class_Niveau import Niveau
 from class_Game import Game
+from core.class_GameData import Data
 
 
 # ==================== VARIABLES DU JEU ====================
@@ -10,7 +10,7 @@ from class_Game import Game
 game = Game()
 print("\ndébut\n")
 # ==================== BOUCLE PRINCIPALE ====================
-while Niveau.etat != "close":
+while Data.etat != "close":
     game.run()
 
 game.save()

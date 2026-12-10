@@ -1,199 +1,179 @@
+import pygame
+
 from UI.class_Debug import Debug
+from UI.class_Message import Message
 from core.class_GameData import Data
-from entities.class_Joueur import Joueur
 from core.class_Screen import Screen
 from UI.class_Bouton import Bouton
-from entities.class_Niveau import Niveau
 from entities.class_Plateforme import Plateforme
 from core.fonction_texture import dessiner_plateforme_texturee
 from core.fonction_ressource_path import resource_path
 from UI.class_BoutonIMG import BoutonIMG
-import pygame
 
 image_d = pygame.image.load(resource_path("resources/flèche2.png"))
 image_g = pygame.transform.flip(pygame.image.load(resource_path("resources/flèche2.png")), True, False)
 
-
 class Editeur:
-    def __init__(self, decalage: int = 0):
+    def __init__(self):
         self.action = "rien"
-        self.type = "rien"
-        self.att : Plateforme = None
-        self.souris1 = None
-        self.decalage = decalage
+        self.creation = False
+        Screen.camera = -200
+        self.souris = pygame.mouse.get_pos()
+        self.att = Plateforme((0, 0), [self.souris])
+        self.decalage = Data.niveau
         self.fleche_d = BoutonIMG(image_d, (Screen.largeur() - 75, 15))
         self.fleche_g = BoutonIMG(image_g, (200, 15))
-        self.boutons = [
-            Bouton("Retour", [10, 50], (255, 255, 255)),
-            Bouton("Tester", [10, 100], (255, 255, 255)),
-            Bouton("Creer un \nnouveau niveau", [10, 200], (255, 255, 255), taillepolice= 25),
-            Bouton("paramettre\ndu niveau", [10, 275], (255, 255, 255)),
-            Bouton("créer une\nplateforme", [10, 400], (255, 255, 255)),
-            Bouton("créer un\nascensseur", [10, 475], (255, 255, 255))]
-        self.boutons_n = [Bouton(niv.name, (0, 0), (255, 255, 255)) for niv in Niveau.liste]
+        self.boutons = {
+            "retour" : Bouton("Retour", [10, 50], (255, 255, 255)),
+            "creer" : Bouton("Creer un \nnouveau niveau", [10, 200], (255, 255, 255), taillepolice= 25),
+            "paramettre" : Bouton("paramettre\ndu niveau", [10, 275], (255, 255, 255)),
+            "plat" : Bouton("créer une\nplateforme", [10, 400], (255, 255, 255))}
+        self.boutons_n = [Bouton(level.name, (0, 0), (255, 255, 255)) for level in Data.catalogue]
         self.listespos = []
-        Screen.camera = -200
+        Debug(lambda : self.listespos)
 
-    def run(self, events):
-        self.gestion_camera()
-        self.gestion_click(events)
-        self.afficher()
-        self.gestion_bouton()
+    def run(self):
+        self._gestion_objects()
+        self._gestion_camera()
+        self._gestion_click()
+        self._gestion_bouton()
+        self._gestion_deplacement()
+        self._afficher()
 
-    def afficher(self):
-        #fond
+    def _afficher(self):
+
         Screen.screen.fill((255, 255, 255))
         self.draw_grid()
 
-        #objets
-        for plat in Niveau.actuel.plateformes:
-            plat.mouvement()
-            dessiner_plateforme_texturee(plat.rect.move(- Screen.camera, 0))
+        for plat in Data.catalogue[Data.niveau].plateformes:
+            plat.afficher()
+        for pos in self.listespos:
+            dessiner_plateforme_texturee(pygame.Rect(*pos, *self.att.rect.size))
+        self.att.afficher()
 
-        #boutons
         pygame.draw.rect(Screen.screen, (0, 0, 0), (0, 0, 200, Screen.hauteur()))
         pygame.draw.rect(Screen.screen, (0, 0, 0), (0, 0, Screen.largeur(), 75))
 
-        for b in self.boutons:
-            b.afficher()
-        pos = [250, 30]
-        for i, b in enumerate(self.boutons_n):
-            pos[0] += 50
-            b.mise_a_jour(nouvelle_pos=pos)
-            if i == self.decalage:
-                b.mise_a_jour(nouvelle_pos=pos)
-                b.afficher()
-                pos = list(b.rect.topright)
-            elif i < self.decalage:
-                b.mise_a_jour(nouvelle_pos=(Screen.largeur(), Screen.hauteur()))
-                pos = [250, 30]
-            elif b.rect.right < Screen.largeur() - 100:
-                b.mise_a_jour(nouvelle_pos=pos)
-                b.afficher()
-                pos = list(b.rect.topright)
-            else:
-                b.mise_a_jour(nouvelle_pos=(Screen.largeur(), Screen.hauteur()))
-                pos = [Screen.largeur(), Screen.hauteur()]
+        for bouton in self.boutons.values():
+            bouton.afficher()
+        for bouton in self.boutons_n:
+            bouton.afficher()
 
-
-
-        self.fleche_d.mise_a_jour(nouvelle_pos=(Screen.largeur() - 75, 15))
         self.fleche_g.afficher()
         self.fleche_d.afficher()
-    def maj_boutons(self):
-        if len(self.boutons_n) != Niveau.nombre:
-            self.boutons_n = [Bouton(niv.name, (0, 30), (255, 255, 255)) for niv in Niveau.liste]
 
-    def gestion_camera(self):
+    def _gestion_objects(self):
+
+        self.fleche_d.mise_a_jour(nouvelle_pos=(Screen.largeur() - 75, 15))
+
+        for plat in Data.catalogue[Data.niveau].plateformes:
+            plat.mouvement()
+
+        pos = [250, 30]
+        for index, bouton in enumerate(self.boutons_n):
+            pos[0] += 50
+            bouton.mise_a_jour(nouvelle_pos=pos)
+            bouton.is_activate = True
+            if index < self.decalage:
+                bouton.is_activate = False
+                pos = [250, 30]
+            elif index == self.decalage:
+                pos = list(bouton.rect.topright)
+            elif bouton.rect.right < Screen.largeur() - 100:
+                pos = list(bouton.rect.topright)
+            else:
+                bouton.is_activate = False
+                pos[0] -= 50
+
+    def _gestion_camera(self):
         Screen.camera -= Screen.camera % 25
-        if self.action != "modifier":
-            keys = pygame.key.get_pressed()
+        keys = pygame.key.get_pressed()
+        if self.action != "deplacer":
             if keys[pygame.K_LEFT]:
                 Screen.camera -= 25
             elif keys[pygame.K_RIGHT]:
                 Screen.camera += 25
 
-        if Screen.camera < -200:
-            Screen.camera = -200
-        elif Screen.camera > Niveau.actuel.taille - Screen.largeur() // 2 - 100:
-            Screen.camera = Niveau.actuel.taille - Screen.largeur() // 2 - 100
+        camera_max = Data.catalogue[Data.niveau].taille - Screen.largeur() // 2
+        camera_min = -200
+        Screen.camera = max(min(Screen.camera, camera_max), camera_min)
 
+    def _gestion_bouton(self):
 
+        if self.boutons["retour"].est_clique:
+            Data.post_event("BACK")
+        elif self.boutons["creer"].est_clique:
+            Data.catalogue.create(len(Data.catalogue), [])
+            self.boutons_n = [Bouton(level.name, (0, 0), (255, 255, 255)) for level in Data.catalogue]
+            Data.change_level(len(Data.catalogue) - 1)
+            self.decalage = len(Data.catalogue) - 1
+        elif self.boutons["paramettre"].est_clique:
+            Data.etat = "paramettre"
+        elif self.boutons["plat"].est_clique:
+            self.creation = not self.creation
+        for b in self.boutons_n:
+            if b.est_clique:
+                Data.change_level(self.boutons_n.index(b))
 
-    def gestion_bouton(self):
-        if self.boutons[0].est_clique:
-                pygame.event.post(pygame.event.Event(Data.BACK))
-        elif self.boutons[1].est_clique:
-            self.action = "test"
-        elif self.boutons[2].est_clique:
-            Niveau()
-            Niveau.changer(Niveau.nombre)
-            self.decalage = Niveau.nombre - 1
-
-        elif self.boutons[3].est_clique:
-            Niveau.changer_etat("paramettre")
-        elif self.boutons[4].est_clique:
-            self.type = "plat"
-        elif self.boutons[5].est_clique:
-            self.type = "asc"
         if self.fleche_g.est_clique:
             self.decalage -= 1
         elif self.fleche_d.est_clique:
             self.decalage += 1
-        try:
-            if self.boutons_n[-1].rect.right + self.boutons_n[self.decalage - 1].rect.width < Screen.largeur() - 100: self.decalage -= 1
-        except IndexError:
-            pass
-        if self.decalage < 0: self.decalage = 0
-        self.maj_boutons()
-        for b in self.boutons_n:
-            if b.est_clique:
-                Niveau.changer(self.boutons_n.index(b) + 1)
 
-    def gestion_click(self, events):
-        for event in events:
-            if pygame.mouse.get_pos()[0] > 200:
+        right_last_bouton = self.boutons_n[-1].rect.right
+        width_previous_bouton = self.boutons_n[self.decalage - 1].rect.width
+        if right_last_bouton + width_previous_bouton < Screen.largeur() - 100: # si on peut decaler vers la droite pour avoir un bouton de plus
+            self.decalage -= 1
+        if self.decalage < 0: self.decalage = 0
+
+    def _gestion_click(self):
+        mouse = pygame.mouse.get_pos()
+        if mouse[0] > 200:
+            if self.action == "rien" and self.creation:
                 if pygame.mouse.get_pressed()[0]:
-                    if self.action == "rien":
-                        self.souris1 = pygame.mouse.get_pos()
-                        clic = False
-                        for obj in Niveau.actuel.plateformes:
-                            if obj.rect.collidepoint((self.souris1[0] + Screen.camera, self.souris1[1])):
-                                obj.supprimer()
-                                clic = True
-                        if not clic and self.type != "rien":
-                            self.att = Plateforme(Niveau.en_cours, (0, 0), [(0, 0)])
-                            self.action = "creer"
-                    if self.action == "creer" and self.type != "rien":
-                        s1 = self.souris1
-                        s2 = pygame.mouse.get_pos()
-                        x1 = self.arrondir25(min(s1[0] + Screen.camera, s2[0] + Screen.camera), "i")
-                        x2 = self.arrondir25(max(s1[0] + Screen.camera, s2[0] + Screen.camera), "s")
-                        y1 = self.arrondir25(min(s1[1], s2[1]), "i")
-                        y2 = self.arrondir25(max(s1[1], s2[1]), "s")
-                        self.att = self.att.maj(x1, y1, x2 - x1, y2 - y1)
-                elif event.type == pygame.MOUSEBUTTONUP and event.button == 1 and self.action == "creer":
-                    if self.type == "plat":
-                        self.action = "rien"
-                    elif self.type == "asc":
-                        self.action = "modifier"
-                        self.listespos.append(self.att.rect.topleft)
-        if self.action == "modifier":
-            for pos in self.listespos:
-                dessiner_plateforme_texturee(pygame.Rect(pos[0] - Screen.camera, pos[1], *self.att.taille))
-            for event in events:
+                    self.souris = mouse
+                    self.action = "creer"
+            elif self.action == "creer":
+                if any(  [ (event.type == pygame.MOUSEBUTTONUP and event.button == 1) for event in Data.events]  ) :
+                    self.action = "deplacer"
+                    self.listespos = [list(self.att.rect_ecran.topleft), list(self.att.rect_ecran.topleft)]
+                    Message("lacher")
+                else:
+                    s1 = self.souris
+                    s2 = pygame.mouse.get_pos()
+                    x1 = self.arrondir25(min(s1[0] + Screen.camera, s2[0] + Screen.camera), "i")
+                    x2 = self.arrondir25(max(s1[0] + Screen.camera, s2[0] + Screen.camera), "s")
+                    y1 = self.arrondir25(min(s1[1], s2[1]), "i")
+                    y2 = self.arrondir25(max(s1[1], s2[1]), "s")
+                    self.att.maj(x1, y1, x2 - x1, y2 - y1)
+
+
+    def _gestion_deplacement(self):
+        if self.action == "deplacer":
+            for event in Data.events:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_UP:
-                        self.att.rect.y -= 25
-                        self.att.rect.x = self.listespos[-1][0]
+                        self.listespos[-1][1] -= 25
+                        self.listespos[-1][0] = self.listespos[-2][0]
                     elif event.key == pygame.K_DOWN:
-                        self.att.rect.y += 25
-                        self.att.rect.x = self.listespos[-1][0]
+                        self.listespos[-1][1] += 25
+                        self.listespos[-1][0] = self.listespos[-2][0]
                     elif event.key == pygame.K_LEFT:
-                        self.att.rect.x -= 25
-                        self.att.rect.y = self.listespos[-1][1]
+                        self.listespos[-1][0] -= 25
+                        self.listespos[-1][1] = self.listespos[-2][1]
                     elif event.key == pygame.K_RIGHT:
-                        self.att.rect.x += 25
-                        self.att.rect.y = self.listespos[-1][1]
+                        self.listespos[-1][0] += 25
+                        self.listespos[-1][1] = self.listespos[-2][1]
                     elif event.key == pygame.K_RETURN:
-                        if self.att.rect.topleft == self.listespos[-1]:
-                            Plateforme(Niveau.en_cours, self.att.rect.size, self.listespos)
-                            self.att.supprimer()
+                        if self.listespos[-1] == self.listespos[-2]:
+                            plat = Plateforme(self.att.rect.size, [[pos[0] + Screen.camera, pos[1]] for pos in self.listespos[:-1]])
+                            Data.catalogue[Data.niveau].append(plat)
+                            self.att = Plateforme((0, 0), [self.souris])
                             self.listespos.clear()
                             self.action = "rien"
-                            self.type = "rien"
+                            self.creation = False
                         else:
-                            self.listespos.append(self.att.rect.topleft)
-        elif self.action == "test":
-            if pygame.mouse.get_pos()[0] > 200 and pygame.mouse.get_pos()[1] > 75 and pygame.mouse.get_pressed()[0]:
-                self.action = "rien"
-                souris = list(pygame.mouse.get_pos())
-                souris[0] = self.arrondir25(souris[0], "i") + Screen.camera
-                souris[1] = self.arrondir25(souris[1], "i")
-                Niveau.changer_etat("test")
-                Joueur.ply.rect.topleft = souris
-                Joueur.ply.postest = souris
-
+                            self.listespos.append(self.listespos[-1].copy())
     @staticmethod
     def draw_grid(surface=Screen.screen, cell_size=25):
         w, h = surface.get_size()

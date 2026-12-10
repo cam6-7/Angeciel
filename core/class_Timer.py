@@ -39,4 +39,4 @@ class Timer:
                 elif t.type == "i":
                     t.fonction(*t.paramettre)
                 else:
-                    raise ValueError
+                    raise ValueError("Le type rentrée n'existe pas")

@@ -1,12 +1,9 @@
 import pygame
-
 from UI.class_TexteD import TexteD
+from core.class_GameData import Data
 from core.class_Screen import Screen
-from core.fonction_texture import dessiner_plateforme_texturee
 from entities.class_Joueur import Joueur
-from entities.class_Niveau import Niveau
 from entities.class_Nuage import Nuage
-from entities.class_Plateforme import Plateforme
 
 GRAVITE = 1
 VITESSE_SAUT = -16
@@ -18,18 +15,19 @@ for i in range(nb_nuage):
     Nuage()
 
 class GameSession:
-    aide1 = TexteD('Utilisez les\nflèches directionnelles\npour vous déplacer', (50, 425), taillepolice=20)
-    aide2 = TexteD("Appuyez sur espace\npour sauter", (500, 440), taillepolice=20)
-    aide3 = TexteD("Attention\nà ne pas tomber", (1200, 330), taillepolice=20)
-    aide4 = TexteD("Sautez\nIl n'y a aucun dégat de chute!", (3300, 50), taillepolice=20)
-    aide5 = TexteD("Bravo,\nvous avez fini le tutoriel,\nbonne chance pour\nla suite !", (4700, 150), taillepolice=20)
+    aides = [
+    TexteD('Utilisez les\nflèches directionnelles\npour vous déplacer', (50, 425), taillepolice=20),
+    TexteD("Appuyez sur espace\npour sauter", (500, 440), taillepolice=20),
+    TexteD("Attention\nà ne pas tomber", (1200, 330), taillepolice=20),
+    TexteD("Sautez\nIl n'y a aucun dégat de chute!", (3300, 50), taillepolice=20),
+    TexteD("Bravo,\nvous avez fini le tutoriel,\nbonne chance pour\nla suite !", (4700, 150), taillepolice=20)
+    ]
 
-    def __init__(self, player : Joueur, plats : list[Plateforme]):
-        self.player =  player
-        self.plats = plats
+    def __init__(self):
+        self.player =  Joueur()
+        self.plats = Data.catalogue[Data.niveau].plateformes
 
-    def run(self, plats : list[Plateforme]):
-        self.plats = plats
+    def run(self):
         self._moveobjects()
         self._display()
 
@@ -53,7 +51,7 @@ class GameSession:
         # vitesse horizontale
         self.player.vitesse[0] = 0
         if keys[pygame.K_LEFT]: self.player.vitesse[0] -= VITESSE_HORIZONTALE
-        if keys[pygame.K_RIGHT]:  self.player.vitesse[0] += VITESSE_HORIZONTALE
+        if keys[pygame.K_RIGHT]: self.player.vitesse[0] += VITESSE_HORIZONTALE
 
         # vitesse verticale
         self.player.vitesse[1] += GRAVITE
@@ -79,30 +77,25 @@ class GameSession:
                 if self.player.touch(self.plats): self.player.die()
 
     def _moveobjects(self):
-        self._moveplats()
         self._moveplayer()
+        self._moveplats()
 
         self.player.limit_move()
-        Screen.camera = max(0, min(self.player.rect.x - Screen.largeur() // 2, Niveau.actuel.taille - Screen.largeur()))
+        Screen.camera = max(0, min(self.player.rect.x - Screen.largeur() // 2, Data.catalogue[Data.niveau].taille - Screen.largeur()))
 
     def _display(self):
-        Screen.screen.fill(Niveau.actuel.couleur)
+        Screen.screen.fill(Data.catalogue[Data.niveau].COULEUR)
 
-        # Nuages
-        for pos in Nuage.liste:
-            pos.afficher()
+        for nuage in Nuage.liste:
+            nuage.bouger()
+            nuage.afficher()
 
-        # Plateformes et ascenseurs
-        for obj in Niveau.actuel.plateformes:
-            dessiner_plateforme_texturee(obj.rect.move(- Screen.camera, 0))
+        for plat in Data.catalogue[Data.niveau].plateformes:
+            plat.afficher()
 
-        # Joueur
         self.player.afficher()
 
-        # Aides pour le niveau 1
-        if Niveau.en_cours == 1:
-            self.aide1.move(Screen.camera, self.player.rect_ecran)
-            self.aide2.move(Screen.camera, self.player.rect_ecran)
-            self.aide3.move(Screen.camera, self.player.rect_ecran)
-            self.aide4.move(Screen.camera, self.player.rect_ecran)
-            self.aide5.move(Screen.camera, self.player.rect_ecran)
+        if Data.niveau == 0:
+            for aide in self.aides:
+                aide.move(Screen.camera, self.player.rect_ecran)
+                aide.afficher()

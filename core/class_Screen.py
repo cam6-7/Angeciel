@@ -1,5 +1,4 @@
 import pygame
-pygame.init()
 from core.fonction_ressource_path import resource_path
 class Screen:
 

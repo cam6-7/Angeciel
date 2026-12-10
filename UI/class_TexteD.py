@@ -11,7 +11,6 @@ class TexteD(Texte):
         self.position[0] = self.base - cam
         self.mise_a_jour(nouvelle_pos= self.position)
         self.transparence(joueur)
-        self.afficher()
 
     def transparence(self, joueur):
 

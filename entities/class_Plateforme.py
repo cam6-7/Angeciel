@@ -1,23 +1,18 @@
 import pygame
-
-from UI.class_Message import Message
-from entities.class_Niveau import Niveau
-
+from core.class_Screen import Screen
+from core.fonction_texture import dessiner_plateforme_texturee
 
 class Plateforme:
-    def __init__(self, niveau, taille, positions , avance : bool = True):
+    def __init__(self, taille, positions , avance : bool = True):
         self.deplacements = {"top": (0, -2), "bottom": (0, 2), "left": (-2, 0), "right": (2, 0)}
-        self.niveau = niveau
-        self.taille = taille
         self.positions = list(positions)
         self.initial_avance = avance
         self.avance = avance
         self.nb_positions = len(positions)
         self.nu_position = 0 if avance else self.nb_positions - 1
         self.is_movable = self.nb_positions != 1
-        self.rect = pygame.Rect(self.pos1[0], self.pos1[1], self.taille[0], self.taille[1])
+        self.rect = pygame.Rect(*self.pos1, *taille)
         self.direction = self.get_direction()
-        Niveau.liste[niveau - 1].plateformes.append(self)
 
     @property
     def pos1(self):
@@ -31,22 +26,16 @@ class Plateforme:
 
     def get_direction(self) -> str:
         pos = self.rect.topleft
-        if pos[1] < self.pos2[1]:
-            return "bottom"
-        elif pos[1] > self.pos2[1]:
-            return "top"
-        elif pos[0] > self.pos2[0]:
-            return "left"
-        elif pos[0] < self.pos2[0]:
-            return "right"
-        else :
-            return ""
+        if pos[1] < self.pos2[1]: return "bottom"
+        elif pos[1] > self.pos2[1]: return "top"
+        elif pos[0] > self.pos2[0]: return "left"
+        elif pos[0] < self.pos2[0]: return "right"
+        else: return ""
 
     def mouvement(self):
         if self.is_movable:
             self.check_avance()
-            dx, dy = self.deplacements[self.direction]
-            self.rect.move_ip(dx, dy)
+            self.rect.move_ip(*self.deplacements[self.direction])
 
     def check_avance(self):
         if self.direction != self.get_direction():
@@ -70,24 +59,23 @@ class Plateforme:
                 and player.rect.left < self.rect.right
                 and self.is_movable)
 
-    def supprimer(self):
-        if self in Niveau.actuel.plateformes:
-            Niveau.actuel.plateformes.remove(self)
-        else:
-            Message(f"Erreur, il n'y a pas cette plateforme dans le niveau {Niveau.en_cours}")
+    @property
+    def rect_ecran(self):
+        return self.rect.move(-Screen.camera, 0)
+
+    def afficher(self):
+        dessiner_plateforme_texturee(self.rect_ecran)
 
     def maj(self, x, y, l, h):
-        self.supprimer()
-        return Plateforme(self.niveau, (l, h), [(x, y)])
-
-
-    def copy(self):
-        return Plateforme(self.niveau, self.taille, self.positions)
+        if not self.is_movable:
+            taille = (l, h)
+            self.positions = [(x, y)]
+            self.rect = pygame.Rect(*self.pos1, *taille)
 
 
     def to_dict(self):
         return {
-            "taille": self.taille,
+            "taille": self.rect.size,
             "positions": self.positions,
             "avance": self.initial_avance
         }
