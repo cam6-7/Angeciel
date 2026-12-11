@@ -13,4 +13,5 @@ print("\ndébut\n")
 while Data.etat != "close":
     game.run()
 
-game.save()
+pygame.quit()
+print("fin sauvergardé")

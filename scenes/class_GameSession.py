@@ -3,6 +3,7 @@ from UI.class_TexteD import TexteD
 from core.class_GameData import Data
 from core.class_Screen import Screen
 from entities.class_Joueur import Joueur
+from entities.class_Niveau import Niveau
 from entities.class_Nuage import Nuage
 
 GRAVITE = 1
@@ -25,7 +26,8 @@ class GameSession:
 
     def __init__(self):
         self.player =  Joueur()
-        self.plats = Data.catalogue[Data.niveau].plateformes
+        self.niveau = Niveau(Data.niveau)
+        self.plats = self.niveau.plateformes
 
     def run(self):
         self._moveobjects()
@@ -81,21 +83,21 @@ class GameSession:
         self._moveplats()
 
         self.player.limit_move()
-        Screen.camera = max(0, min(self.player.rect.x - Screen.largeur() // 2, Data.catalogue[Data.niveau].taille - Screen.largeur()))
+        Data.camera = max(0, min(self.player.rect.x - Screen.largeur() // 2, self.niveau.taille - Screen.largeur()))
 
     def _display(self):
-        Screen.screen.fill(Data.catalogue[Data.niveau].COULEUR)
+        Screen.screen.fill(Niveau.COULEUR)
 
         for nuage in Nuage.liste:
             nuage.bouger()
             nuage.afficher()
 
-        for plat in Data.catalogue[Data.niveau].plateformes:
+        for plat in self.plats:
             plat.afficher()
 
         self.player.afficher()
 
         if Data.niveau == 0:
             for aide in self.aides:
-                aide.move(Screen.camera, self.player.rect_ecran)
+                aide.move(Data.camera, self.player.rect_ecran)
                 aide.afficher()

@@ -474,5 +474,18 @@
             ]
         ],
         "avance": true
+    },
+    {
+        "taille": [
+            250,
+            125
+        ],
+        "positions": [
+            [
+                25,
+                200
+            ]
+        ],
+        "avance": true
     }
 ]

@@ -14,7 +14,7 @@ class VictoryMenu:
                 'recommencer' : Bouton(f"Refaire le niveau {niveau + 1}", lambda s: (Screen.largeur() //2 - s.taille[0] // 2, 400), (0, 255, 0)),
                 'quitter' : Bouton("Quitter le jeu", lambda s: (Screen.largeur() //2 - s.taille[0] // 2, 490), (255, 0, 0)),
         }
-        if niveau == len(Data.catalogue):
+        if niveau == Data.nb_niveau:
             self.BOUTONS['suivant'].mise_a_jour("Recommencer le jeu")
         else:
             self.BOUTONS['suivant'].mise_a_jour("Niveau suivant")

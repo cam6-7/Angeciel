@@ -60,13 +60,13 @@ class Joueur:
         Screen.screen.blit(self.image, self.rect_ecran)
 
     def limit_move(self):
+        niv = Niveau(Data.niveau)
         # si on va trop a gauche
         if self.rect.left < 0:
             self.rect.left = 0
         # si on va trop a droite
-        elif self.rect.right > Data.catalogue[Data.niveau].taille:
+        elif self.rect.right > niv.taille:
             Data.post_event("WIN")
-
         # si on va trop haut
         if self.rect.y <= 0:
             self.rect.y = 0
@@ -78,4 +78,4 @@ class Joueur:
 
     @property
     def rect_ecran(self):
-        return self.rect.move(-Screen.camera, 0)
+        return self.rect.move(-Data.camera, 0)

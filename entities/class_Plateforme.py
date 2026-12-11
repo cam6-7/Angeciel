@@ -1,5 +1,5 @@
 import pygame
-from core.class_Screen import Screen
+from core.class_GameData import Data
 from core.fonction_texture import dessiner_plateforme_texturee
 
 class Plateforme:
@@ -61,7 +61,7 @@ class Plateforme:
 
     @property
     def rect_ecran(self):
-        return self.rect.move(-Screen.camera, 0)
+        return self.rect.move(-Data.camera, 0)
 
     def afficher(self):
         dessiner_plateforme_texturee(self.rect_ecran)

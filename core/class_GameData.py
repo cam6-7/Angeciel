@@ -1,12 +1,10 @@
-import pygame
-from class_LevelsCatalogue import LevelsCatalogue
-
+import glob, os, pygame
 
 class GameData:
     def __init__(self):
         self._etat = "menu"
+        self.camera = 0
         self.niveau = 0
-        self.catalogue = LevelsCatalogue()
         self.events = []
         self.DIE = pygame.event.custom_type()
         self.START = pygame.event.custom_type()
@@ -23,6 +21,10 @@ class GameData:
             raise ValueError(f"L'evenement{name_event} n'existe pas.")
 
     @property
+    def nb_niveau(self):
+        return len(glob.glob("objets/plateforme*.json"))
+
+    @property
     def etat(self):
         return self._etat
 
@@ -32,15 +34,15 @@ class GameData:
         self.post_event("CHANGE", "etat", value)
 
     def next_level(self):
-        if self.niveau >= len(self.catalogue) - 1:
+        if self.niveau >= self.nb_niveau - 1:
             self.change_level(0)
         else:
             self.change_level(Data.niveau + 1)
 
     def change_level(self, new_level):
-        if 0 <= new_level <= len(self.catalogue) - 1:
+        if 0 <= new_level <= self.nb_niveau - 1:
             self.niveau = new_level
         else:
-            raise IndexError("Le niveau n'existe pas")
+            raise IndexError(f"Le niveau{new_level} n'existe pas. Niveaux définis que entre 0 et {self.nb_niveau - 1}.")
 
 Data = GameData()

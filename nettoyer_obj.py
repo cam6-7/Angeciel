@@ -1,6 +1,4 @@
-from class_LevelsCatalogue import LevelsCatalogue
 
-catalogue = LevelsCatalogue()
 nb_bon_niv = 4
 nombre_de_suppression = 0
 

@@ -1,6 +1,7 @@
 import pygame
 
-from UI.class_Debug import Debug
+from UI.class_Question import Question
+from rebuiltobjects import reset
 from UI.class_Message import Message
 from core.class_GameData import Data
 from core.class_Screen import Screen
@@ -32,7 +33,6 @@ class Game:
         self.clock = pygame.time.Clock()
         self.FPS = 60
         self.scene = self.etats_scenes[Data.etat]()
-        Debug(lambda : len(Data.catalogue[Data.niveau].plateformes))
 
     def run(self):
         self.get_events()
@@ -49,7 +49,15 @@ class Game:
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_p:
                     Message("\n" + str(pygame.mouse.get_pos()))
-                    Message( str(pygame.mouse.get_pos()[0] + Screen.camera) + ", " + str(pygame.mouse.get_pos()[1]) + "\n")
+                    Message( str(pygame.mouse.get_pos()[0] + Data.camera) + ", " + str(pygame.mouse.get_pos()[1]) + "\n")
+                elif event.key == pygame.K_r:
+                    Data.etat = "menu"
+                    Data.niveau = 0
+                    reset()
+                elif event.key == pygame.K_s:
+                    Data.etat = "menu"
+                    Data.niveau = 0
+                    reset(True)
                 elif event.key == pygame.K_ESCAPE:
                     Data.post_event("BACK")
             elif event.type == Data.BACK:
@@ -62,12 +70,3 @@ class Game:
                 Data.etat = "victoire"
             elif event.type == Data.CHANGE:
                 self.scene = self.etats_scenes[event.etat]()
-
-    # sauvergarde des objets quand le jeu est fini
-    def save(self):
-        Data.catalogue.save()
-
-        print("fin sauvergardé")
-        Screen.screen.fill((0, 0, 0))
-        pygame.display.flip()
-        pygame.quit()
