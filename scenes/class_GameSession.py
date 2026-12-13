@@ -36,8 +36,8 @@ class GameSession:
     @property
     def au_sol(self):
         for plat in self.plats:
-            if 0 <= plat.rect.top - self.player.rect.bottom < 3 :
-                if plat.rect.left - self.player.rect.right < 3 and self.player.rect.left - plat.rect.right < 3:
+            if 0 <= plat.rect.top - self.player.bottom < 3 :
+                if plat.rect.left - self.player.right < 3 and self.player.left - plat.rect.right < 3:
                     return plat
         return None
 
@@ -45,7 +45,7 @@ class GameSession:
         keys = pygame.key.get_pressed()
         if self.player.est_porte(self.plats):
             plat = self.player.est_porte(self.plats)
-            self.player.rect.bottom = plat.rect.top
+            self.player.bottom = plat.rect.top
             self.player.vitesse = [0, 0]
             self.player.bougertoucher(plat.direction, 2, self.plats)
 
@@ -72,10 +72,10 @@ class GameSession:
         for plat in self.plats:
             plat.mouvement()
             if plat.is_movable and self.player.touch(plat):
-                if plat.direction == "bottom": self.player.rect.top = plat.rect.bottom
-                elif plat.direction == "top": self.player.rect.bottom = plat.rect.top
-                elif plat.direction == "left": self.player.rect.right = plat.rect.left
-                elif plat.direction == "right": self.player.rect.left = plat.rect.right
+                if plat.direction == "bottom": self.player.top = plat.rect.bottom
+                elif plat.direction == "top": self.player.bottom = plat.rect.top
+                elif plat.direction == "left": self.player.right = plat.rect.left
+                elif plat.direction == "right": self.player.left = plat.rect.right
                 if self.player.touch(self.plats): self.player.die()
 
     def _moveobjects(self):
@@ -83,7 +83,7 @@ class GameSession:
         self._moveplats()
 
         self.player.limit_move()
-        Data.camera = max(0, min(self.player.rect.x - Screen.largeur() // 2, self.niveau.taille - Screen.largeur()))
+        Data.camera = max(0, min(self.player.x - Screen.largeur() // 2, self.niveau.taille - Screen.largeur()))
 
     def _display(self):
         Screen.screen.fill(Niveau.COULEUR)

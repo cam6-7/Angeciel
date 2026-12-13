@@ -8,28 +8,28 @@ from core.fonction_ressource_path import resource_path
 image_player_g = pygame.image.load(resource_path("resources/image_player_g.png"))
 image_player_d = pygame.image.load(resource_path("resources/image_player_d.png"))
 
-class Joueur():
+class Joueur(pygame.Rect):
     def __init__(self):
-        self.rect = pygame.Rect(50, 50, 25, 25)
-        self.taille = [25, 25]
+        super().__init__(50, 50, 25, 25)
         self.vitesse = [0, 0]
         self.image = pygame.image.load(resource_path("resources/image_player_d.png"))
 
     # avance jusqu'a touche quelque chose
     def bougertoucher(self, direction, vitesse, plats):
         for _ in range(vitesse):
-            rect = self.rect.copy()
+            rect = self.copy()
             if direction == "top":
-                self.rect.move_ip(0, -1)
+                self.move_ip(0, -1)
             elif direction == "bottom":
-                self.rect.move_ip(0, 1)
+                self.move_ip(0, 1)
             elif direction == "left":
-                self.rect.move_ip(-1, 0)
+                self.move_ip(-1, 0)
             elif direction == "right":
-                self.rect.move_ip(1, 0)
+                self.move_ip(1, 0)
             for plat in plats:
                 if self.touch(plat):
-                    self.rect = rect.copy()
+                    self.topleft = rect.topleft
+                    self.size = rect.size
                     if direction == "top" or direction == "bottom":
                         self.vitesse[1] = 0
                     return
@@ -43,7 +43,7 @@ class Joueur():
             elif type(obj) is pygame.Rect: rect = obj
             else: raise TypeError
 
-            if self.rect.colliderect(rect): return True
+            if self.colliderect(rect): return True
         return False
 
     def est_porte(self, plats):
@@ -62,20 +62,20 @@ class Joueur():
     def limit_move(self):
         niv = Niveau(Data.niveau)
         # si on va trop a gauche
-        if self.rect.left < 0:
-            self.rect.left = 0
+        if self.left < 0:
+            self.left = 0
         # si on va trop a droite
-        elif self.rect.right > niv.taille:
+        elif self.right > niv.taille:
             Data.post_event("WIN")
         # si on va trop haut
-        if self.rect.y <= 0:
-            self.rect.y = 0
+        if self.y <= 0:
+            self.y = 0
             self.vitesse[1] = 0
 
         # si on va trop bas
-        elif self.rect.bottom >= Screen.hauteur():
+        elif self.bottom >= Screen.hauteur():
             self.die()
 
     @property
     def rect_ecran(self):
-        return self.rect.move(-Data.camera, 0)
+        return self.move(-Data.camera, 0)

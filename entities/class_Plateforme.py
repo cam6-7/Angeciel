@@ -54,9 +54,9 @@ class Plateforme:
     def porte(self, player):
         if self.direction in ("top", "bottom"): tolerance = 2
         else: tolerance = 0
-        return (abs(self.rect.top - player.rect.bottom) <= tolerance
-                and player.rect.right > self.rect.left
-                and player.rect.left < self.rect.right
+        return (abs(self.rect.top - player.bottom) <= tolerance
+                and player.right > self.rect.left
+                and player.left < self.rect.right
                 and self.is_movable)
 
     @property
