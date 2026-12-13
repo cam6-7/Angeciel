@@ -6,7 +6,7 @@ from core.class_Screen import Screen
 class Bouton(Texte, Clickable):
     def __init__(self, text : str, position : tuple | callable, couleur: tuple = (0, 0, 0), taillepolice: int = 30, police ="arial"):
         Texte.__init__(*locals().values())
-        Clickable.__init__(self, self.position, self.taille)
+        Clickable.__init__(self, self.rect)
 
     def afficher(self):
         if self.is_activate:

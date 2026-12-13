@@ -19,6 +19,10 @@ class Texte:
         else:
             return self.surface.get_rect(topleft = self.position)
 
+    @rect.setter
+    def rect(self, new_rect: pygame.Rect):
+        self.position = list(new_rect.topleft)
+
     @property
     def taille(self):
         return self.surface.get_rect().size
@@ -27,10 +31,10 @@ class Texte:
     def surface(self):
         font = pygame.font.SysFont(self.police, self.taillepolice)
         surfaces = [font.render(line, True, self.couleur) for line in self.text.split("\n")]
+        self.nb_lignes = len(surfaces)
         width = max(s.get_width() for s in surfaces)
         height = sum(s.get_height() for s in surfaces)
         surface = pygame.Surface((width, height), pygame.SRCALPHA)
-        self.nb_lignes = len(surfaces)
         y = 0
         for s in surfaces:
             surface.blit(s, (0, y))

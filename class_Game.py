@@ -4,7 +4,6 @@ from UI.class_Question import Question
 from rebuiltobjects import reset
 from UI.class_Message import Message
 from core.class_GameData import Data
-from core.class_Screen import Screen
 from core.class_Timer import Timer
 from scenes.class_Editeur import Editeur
 from scenes.class_GameSession import GameSession
@@ -58,6 +57,8 @@ class Game:
                     Data.etat = "menu"
                     Data.niveau = 0
                     reset(True)
+                elif event.key == pygame.K_a:
+                    Message(Question("comment vous apellez-vous ?"))
                 elif event.key == pygame.K_ESCAPE:
                     Data.post_event("BACK")
             elif event.type == Data.BACK:

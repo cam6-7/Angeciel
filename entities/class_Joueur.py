@@ -8,7 +8,7 @@ from core.fonction_ressource_path import resource_path
 image_player_g = pygame.image.load(resource_path("resources/image_player_g.png"))
 image_player_d = pygame.image.load(resource_path("resources/image_player_d.png"))
 
-class Joueur:
+class Joueur():
     def __init__(self):
         self.rect = pygame.Rect(50, 50, 25, 25)
         self.taille = [25, 25]
