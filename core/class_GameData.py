@@ -1,4 +1,4 @@
-import glob, os, pygame
+import glob, pygame
 
 class GameData:
     def __init__(self):

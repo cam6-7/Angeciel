@@ -32,7 +32,10 @@ class Question:
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RETURN:
-                    self.donnee = self.type(self.texte)
+                    try:
+                        self.donnee = self.type(self.texte)
+                    except ValueError:
+                        print(self.texte, "ne peut etre tranformee en", self.type.__name__)
                 elif event.key == pygame.K_BACKSPACE:
                     if len(self.texte) == 0:
                         self.texte = ""
@@ -52,7 +55,8 @@ class Question:
                 if self.decalage < 0: self.decalage = 0
                 elif self.decalage > len(self.texte): self.decalage = len(self.texte)
                 self.reponse.mise_a_jour(self.texte)
-
+            elif event.type == pygame.QUIT:
+                pass
     def afficher_trait(self):
         temps = pygame.time.get_ticks()
         if (temps // (1000 // vitesse ))% 2 == 0:

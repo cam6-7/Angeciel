@@ -1,6 +1,8 @@
 import pygame
 
+from UI.class_Debug import Debug
 from UI.class_Question import Question
+from core.class_Mouse import Mouse
 from rebuiltobjects import reset
 from UI.class_Message import Message
 from core.class_GameData import Data
@@ -39,6 +41,10 @@ class Game:
         Timer.mise_a_jour()
         pygame.display.flip()
         self.clock.tick(self.FPS)
+        mouse = Mouse()
+        if mouse.is_clic[0] or mouse.is_clic[1]:
+            Mouse.last_clic = pygame.time.get_ticks()
+
 
     def get_events(self):
         Data.events = pygame.event.get()
@@ -61,6 +67,8 @@ class Game:
                     Message(Question("comment vous apellez-vous ?"))
                 elif event.key == pygame.K_ESCAPE:
                     Data.post_event("BACK")
+                elif event.key == pygame.K_d:
+                    Data.post_event("DIE")
             elif event.type == Data.BACK:
                 Data.etat = self.etats_retours[Data.etat]
             elif event.type == Data.START:

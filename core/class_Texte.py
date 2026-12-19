@@ -4,7 +4,8 @@ import pygame
 class Texte:
     def __init__(self, text : str, position: tuple | callable, couleur: tuple | list= (0, 0, 0), taillepolice: int = 30, police: str = "arial"):
         self.text = text
-        if callable(position): self.position = position
+        if callable(position):
+            self.position = position
         else: self.position = list(position)
         self.couleur = couleur
         self.taillepolice = taillepolice
@@ -45,7 +46,10 @@ class Texte:
         if nouveau_text or nouveau_text == "":
             self.text = nouveau_text
         if nouvelle_pos:
-            self.position = nouvelle_pos
+            if callable(nouvelle_pos):
+                self.position = nouvelle_pos
+            else:
+                self.position = list(nouvelle_pos)
 
     def afficher(self):
         Screen.screen.blit(self.surface, self.rect)

@@ -9,13 +9,13 @@ class Message(Bouton):
     liste : list= [None,]
     liste_relative : list = [None,]
     def __init__(self, texte, temps = tempsaffichage):
-        super().__init__(texte, lambda s: (Screen.largeur() - s.taille[0] + s.decalage, Screen.hauteur() - ((Message.liste_relative.index(s) + 1) * 40) - s.taille[1]))
+        super().__init__(texte, (0, 0))
+        self.timer = Timer(temps, "c", self.afficher)
         Message.liste.append(self)
-        self.temps = temps
-        self.timer = Timer(self.temps, "c", self.afficher)
         for l in range(self.nb_lignes):
             Message.liste_relative.append(self)
         self.decalage = self.taille[0]
+        self.position = lambda s: ( Screen.largeur() - s.taille[0] + s.decalage, Screen.hauteur() - ((Message.liste_relative.index(s) + 1) * 40) - s.taille[1] )
 
 
 

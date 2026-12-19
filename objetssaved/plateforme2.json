@@ -86,19 +86,6 @@
     },
     {
         "taille": [
-            25,
-            25
-        ],
-        "positions": [
-            [
-                175,
-                50
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
             175,
             25
         ],
@@ -125,19 +112,6 @@
     },
     {
         "taille": [
-            25,
-            25
-        ],
-        "positions": [
-            [
-                650,
-                25
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
             200,
             25
         ],
@@ -145,19 +119,6 @@
             [
                 775,
                 275
-            ]
-        ],
-        "avance": true
-    },
-    {
-        "taille": [
-            25,
-            25
-        ],
-        "positions": [
-            [
-                775,
-                50
             ]
         ],
         "avance": true

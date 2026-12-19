@@ -13,6 +13,7 @@ class Plateforme:
         self.is_movable = self.nb_positions != 1
         self.rect = pygame.Rect(*self.pos1, *taille)
         self.direction = self.get_direction()
+        self.figer = False
 
     @property
     def pos1(self):
@@ -33,7 +34,7 @@ class Plateforme:
         else: return ""
 
     def mouvement(self):
-        if self.is_movable:
+        if self.is_movable and not self.figer:
             self.check_avance()
             self.rect.move_ip(*self.deplacements[self.direction])
 
